@@ -1,0 +1,142 @@
+{
+  "cvUrl": "",
+  "name": "Victor Sylva",
+  "role": "CTO and product leader based in Dubai",
+  "intro": "I build engineering teams and help them decide what’s worth building next.",
+  "seeking": "The kind of CTO role I’m looking for",
+  "goals": [
+    "My first choice is a permanent, full-time CTO role. I’d love to join a team with a product customers already use, mentor its engineers and explore how AI can help the business grow.",
+    "I’d also welcome the chance to build a team from the ground up. At AaceHIMS, I built the first version, then joined as co-founder and CTO after we brought our first hospital on board."
+  ],
+  "lead": [
+    "At ZeeSoft, developers whose first changes I reviewed went on to lead client projects and mentor new hires. Giving people room to grow into those responsibilities is one of the parts of the job I enjoy most.",
+    "I still review code and join incident calls. My team needs clear priorities and the freedom to do the work. The CEO needs a recommendation I can defend and an honest account of the risks."
+  ],
+  "about": "My first website took up about seven diskettes. More than 25 years later, I’m still asking what else we could build. My career has taken me from Nigeria’s early internet industry to leading technology teams in the UAE.",
+  "bioLink": "How I got here and what I want to build next",
+  "contact": "If you’re hiring a CTO, tell me what you’d like to achieve in the first year. I’m also open to fractional CTO, interim CTO and technology advisory roles.",
+  "email": "mailto:victorsylva@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/victorsylva/",
+  "stories": [
+    {
+      "id": "ngx",
+      "name": "Nigerian Exchange Group",
+      "title": "An award-winning site that was hard to update",
+      "body": [
+        "In 2017, the Nigerian Stock Exchange website won Best Stock Exchange Website in Africa. I’d built the new front end on SharePoint. The communications team still struggled to publish an update.",
+        "Both things were true. We’d improved the experience for people visiting the site. The people responsible for keeping it current were still wrestling with the tools behind it.",
+        "# Making the case for WordPress",
+        "The exchange already relied on SharePoint for much of its internal work. During the rebrand to Nigerian Exchange Group, I recommended moving the public website to WordPress. For the editors, publishing a page would feel much like working in Microsoft Word.",
+        "Management and the board wanted to know whether they could trust WordPress with the exchange’s public website. Over several presentations, I compared the publishing process on both systems and showed them how other major organisations used WordPress. They agreed to the change.",
+        "# The website was ready. The server wasn’t.",
+        "I finished development ahead of schedule. The exchange’s engineering team was responsible for the servers, deployment and APIs. I helped troubleshoot integration and server issues, but as launch approached, the site still wasn’t running reliably on the intended server.",
+        "We needed a way to separate a problem in the application from one in its environment. I paid for a DigitalOcean server, configured it and put the same website there. I gave management a link so they could try it for themselves.",
+        "The site worked. What began as a way to diagnose the problem gave us a launch option. The exchange went live on that setup and used it for six months, until its own infrastructure was ready.",
+        "# The longer-term hosting decision",
+        "Running the site in-house brought a different challenge. The team often needed help maintaining the environment. After a major outage, I recommended managed cloud hosting to reduce the amount of day-to-day server work the exchange had to carry.",
+        "The exchange already had a Microsoft Azure account, so we chose Azure for the next redevelopment. The part I’m proudest of came earlier. I’d finished my part of the project, but the exchange still needed a way to launch. That became my problem too."
+      ]
+    },
+    {
+      "id": "aacehims",
+      "name": "AaceHIMS",
+      "title": "The features people liked but rarely used",
+      "body": [
+        "We built a way for hospital staff to message colleagues across departments without leaving AaceHIMS. They liked it when we showed it to them. Once they were back at work, they went straight back to WhatsApp.",
+        "# How I became a co-founder",
+        "Dr Ernest and Wale had the idea for AaceHIMS before we met. They wanted smaller healthcare providers in Nigeria to be able to afford electronic medical records. Someone recommended me, and they asked me to build the first version.",
+        "We launched it and brought the first hospital on board. That was when they asked me to join them as a co-founder and CTO. I took responsibility for the product’s technology, from writing the application and leading the engineering team to keeping the service running.",
+        "# The cost of keeping a subscription affordable",
+        "For some of the providers we wanted to reach, even buying computers was a stretch. A small maternity clinic, a pharmacy or an independent lab could subscribe to AaceHIMS and start registering staff and patients without buying and maintaining a server.",
+        "As usage grew, our original hosting on Namecheap slowed down. I moved the platform to DigitalOcean and set up load balancing and Kubernetes. The application was fast again. The monthly bill was harder to reconcile with the customers we’d set out to serve.",
+        "I moved us to Hostinger Cloud to bring costs down. Through both migrations, the priority was keeping patient records, billing and day-to-day work available to the facilities already using the service.",
+        "# What the demo couldn’t tell us",
+        "Telemedicine got the same warm reception as the internal chat. People liked the idea of holding consultations without opening Zoom. In practice, they rarely used it.",
+        "I’d ask a different question in that demo today. “Could you show me how you handled the last consultation?” The answer would tell me what we were asking someone to change, and whether our feature gave them a good enough reason.",
+        "During my time as CTO, AaceHIMS served more than 39,000 patients across 20+ facilities. I continued leading technology after moving to Dubai, then stepped down as CTO in 2024 to focus on my work in the UAE. I still provide support."
+      ]
+    },
+    {
+      "id": "palm-tourism",
+      "name": "Palm Tourism",
+      "title": "From an internal booking system to a subscription product",
+      "body": [
+        "At Palm Tourism, I built a booking and operations platform that handles more than AED 3 million in annual bookings. I later turned it into a subscription product. Four businesses became paying customers within six months.",
+        "I lead digital transformation and platform engineering across bookings, payments, fleet operations and partner integrations. I also built a driver application with real-time trip assignments, GPS tracking and notifications.",
+        "Those two figures tell me different things. The booking volume shows how much business runs through the system. The first four subscriptions showed that other businesses saw value in the software itself."
+      ]
+    },
+    {
+      "id": "netplus",
+      "name": "NetPlusDotCom",
+      "title": "The first 30 minutes after a payment fails",
+      "body": [
+        "Picture a customer standing at a counter, phone in hand, unsure whether to try a payment again. How long before someone on the support team sees the problem?",
+        "At NetPlusDotCom, I led delivery of NETPOS 2.0, an Android product for QR and mobile payments. We launched it in four months. Some of the most useful work I did there was on the support side of the transaction.",
+        "Responding to a failed transaction could take several hours. I built a live monitoring dashboard that gave the team a view of payment activity as it happened. Response time fell to under 30 minutes.",
+        "I’d put two figures side by side in a management review. How soon did we respond? How long did the customer wait for a final answer? We measured the first. The person at the counter cares about both."
+      ]
+    },
+    {
+      "id": "team",
+      "name": "",
+      "title": "What my team can expect from me",
+      "body": [
+        "At Netorion, I had up to eight engineers working across roughly 50 client engagements at once. If two clients both needed something by Friday, it was my job to say which came first.",
+        "I set priorities, write down the development standards and make sure we agree on what “done” means. Once that’s clear, I give people room to decide how to get there.",
+        "At AaceHIMS, I led a distributed team of three. We ran a healthcare platform with reported uptime of 99.9%. In a team that small, I’m one of the people on the incident call. Everyone needs to be able to say what went wrong without worrying about being blamed in front of colleagues.",
+        "# When a strong engineer is hard to work with",
+        "I start in private. I describe what happened, explain the effect on the team and listen. Sometimes someone feels a technical objection was brushed aside. Sometimes they’re ready for a harder problem. I can do something about either.",
+        "Code review and documentation still apply to everyone. If the behaviour keeps damaging trust after we’ve agreed what needs to change, I’ll move that person off the team. At two in the morning, the people on call need to be able to rely on each other.",
+        "I’ve had to work on my own impatience, too. I can get frustrated when an explanation is vague. I’m learning to give people more time to work through an idea.",
+        "# The first piece of work I give a junior developer",
+        "At ZeeSoft, I looked for curiosity and a grasp of the fundamentals. A first assignment might be a reusable component for a client’s content management system. It had to be small enough to review closely and useful enough to ship.",
+        "We’d work through the design together. I’d review the code, then give the developer a larger piece of the next delivery. Some eventually took charge of entire client projects and brought new developers up to speed. They earned that responsibility.",
+        "# When I disagree with the CEO",
+        "Suppose we could meet a deadline by skipping the staging environment. I’d explain what we’d save, what a failed release could cost the customer and how long a safer option would take. I’d put my recommendation in writing.",
+        "If the owner chooses the faster route, I document the risk we’ve accepted and put safeguards in place. My responsibility for the outcome continues after the decision."
+      ]
+    },
+    {
+      "id": "90-days",
+      "name": "",
+      "title": "My first 90 days as CTO",
+      "body": [
+        "I’ve made the mistake of building custom software before I knew enough about demand. Sometimes we could have bought a product, configured it and put it to work much sooner.",
+        "That experience shapes what I ask when I join a business. What would justify this investment? How quickly would we know? What would it cost to change course?",
+        "When the company is starting from scratch, I’d begin with the founders and prospective customers. I’d agree on the first problem worth solving, decide who we need to hire and give the team a small first release to put in front of real users.",
+        "# Days 1–30    Understand the business and the risks",
+        "I’d start with the CEO and leadership team, speak to key customers and meet each engineer individually. I’d ask where technology is holding back a commercial goal and what the business depends on that only one person knows how to fix.",
+        "I’d compare those conversations with the architecture, hosting bills, vendor contracts, access controls and incident history. By the end of the month, I’d want the team and leadership to agree on the biggest risks and which ones need immediate attention.",
+        "# Days 31–60    Protect the service and choose what to fund",
+        "I’d tackle urgent gaps in backups, access and monitoring, and address any critical dependence on a single person or system. I’d agree with the team on how we review work, deploy changes and respond when something fails.",
+        "For each major item on the roadmap, I’d compare building it with buying or configuring an existing product. I’d spell out the cost, time to first benefit and how we could switch later. Each proposal needs a clear way to judge whether it earns revenue, cuts costs or reduces risk.",
+        "# Days 61–90    Deliver something people can see",
+        "I’d aim to ship one or two improvements that customers or staff can point to. Then I’d take the roadmap and budget to the CEO or board, including the hires we need, the vendor agreements worth renegotiating and what we’re choosing to defer.",
+        "I’d show how often we release changes, how reliably the service runs and what it costs. I’d also bring back the customer or business problem we started with. Has anything improved for the people who raised it?",
+        "# By day 90",
+        "I want the team confident about how we work and leadership clear about where we’re going, what it will cost and how we’ll know it was worth doing."
+      ]
+    },
+    {
+      "id": "about-victor",
+      "name": "",
+      "title": "Who built this?",
+      "body": [
+        "When my friends were getting excited about email and Yahoo, I wanted to know who had built the pages we were looking at. How had they done it? Could I build one myself?",
+        "My father was a computer engineer. We had computers at home, and he introduced me to Computer Chronicles and Beyond 2000. I played Pac-Man and helped customers edit and print documents at his business centre.",
+        "Later, I’d go to a cybercafé, use Ask Jeeves to find Microsoft FrontPage tutorials and carry them home on a diskette. My godmother had given me a laptop. That was where I built my first website. I put so many images on it that, as I remember it, the site filled seven diskettes.",
+        "# The first website that was mine to deliver",
+        "During my diploma, I had a choice of internships. SystemSpecs built accounting software. Linkserve was an internet service provider. I’d spent years watching programmes about what the internet might become. I chose Linkserve.",
+        "I joined as a webmaster trainee. After working on sites with the team, I got my first project to deliver on my own, a website for an international athletics event in Nigeria.",
+        "# An invitation to dinner",
+        "I never made a conscious decision to go into management. Years later, the chairman of Linkserve invited a former colleague and me to dinner. He wanted us to help start a company that would build websites for clients and develop products of its own.",
+        "That was how I came to ZeeSoft. Working on everything from recruitment tools to online insurance gave me a taste for a question I still enjoy asking. Which problems do enough businesses share to make a product worth building?",
+        "# What I want to do next",
+        "I moved to Dubai to work with people from different markets. My ideal role is with a team that already has customers. I’d like to hear what those customers still do by hand, then work with the engineers to see whether AI could make that task easier. I’d judge the result by whether people keep using it and what it changes for the business.",
+        "I’d also welcome the chance to work with founders who have an idea and need someone to turn it into a business. I’d help them decide what to build first, hire and mentor the engineers, and lead the team through launch.",
+        "Away from work, I love backpacking, trying new restaurants and going to the cinema. A quiet night in with my wife and children suits me just as well."
+      ]
+    }
+  ]
+}
