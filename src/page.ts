@@ -10,7 +10,7 @@ const close = icon('M4 4 20 20M20 4 4 20')
 const mode = `<button class="mode">${icon('M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14')}<span>Read without motion</span></button>`
 const sound = `<button class="sound" aria-label="Sound" title="Sound off" aria-pressed="false"><i aria-hidden="true"></i><span>Sound off</span></button>`
 const cv = copy.cvUrl
-  ? `<a class="pill cv" href="${copy.cvUrl}" download type="application/pdf" aria-label="Download my CV (PDF)">Download my CV ${icon('M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5')}</a>`
+  ? `<a class="pill cv" href="${copy.cvUrl}" download type="application/pdf" aria-label="Download my CV (PDF)"><span><span>Download my </span>CV</span>${icon('M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5')}</a>`
   : ''
 const photo = (name: string, alt: string) =>
   `<img loading="lazy" src="/img/${name}941.webp" srcset="/img/${name}480.webp 480w, /img/${name}941.webp 941w" sizes="(max-width:760px) 100vw, 55vw" alt="${alt}">`
@@ -39,6 +39,7 @@ function experience(i: number) {
 export function page() {
   return `
 <header><a class="logo" href="#top" aria-label="Victor Sylva, home"><img src="/vs.svg" alt=""></a>
+<div id="switch">${mode}</div>
 <nav><button id="index" aria-label="Index" aria-haspopup="dialog">${icon('M1 9h22M1 15h22')}<span>Index</span></button>${sound}${cv}<a href="#contact" class="pill">Get in touch ${jump}</a></nav></header>
 <main>
 <div id="top"><div class="pin">
@@ -70,7 +71,6 @@ export function page() {
 <footer id="contact">${photo('hall', 'Victor in a pinstripe suit in a warmly lit hallway')}<div><h2>Get in touch</h2><p>${copy.contact}</p>${links}</div>
 <div class="end"><a href="#top">Back to top ↑</a><div class="disks">${stories.map((_, i) => `<i style="--i:${i}"></i>`).join('')}</div></div></footer>
 </main>
-<div id="switch">${mode}</div>
 <dialog id="menu"><div class="bar"><img src="/vs.svg" alt="Victor Sylva"><button class="close">Close ${close}</button></div><div class="contents">
 <div>${[
     ['work', 'Selected work'],

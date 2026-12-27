@@ -334,12 +334,11 @@ h1 span {
   letter-spacing: -0.025em;
 }
 .floating #switch {
-  left: auto;
-  right: var(--edge);
-  top: auto;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  position: static;
+  margin: 0 auto 0 2vw;
 }
 .floating #switch .mode {
+  white-space: nowrap;
   background: #101113ee;
   color: var(--paper);
   padding: 0 15px;

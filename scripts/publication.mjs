@@ -57,31 +57,43 @@ try {
   await p.waitForSelector('.live')
   await p.waitForTimeout(1600)
   await download('nav .cv')
+  async function checkHeader(scrolled) {
+    await p.evaluate((pastTop) => window.scrollTo(0, pastTop ? innerHeight : 0), scrolled)
+    await p.waitForFunction((pastTop) => document.body.classList.contains('floating') === pastTop, scrolled)
+    const dims = await p.evaluate(() => {
+      const header = document.querySelector('header').getBoundingClientRect()
+      const buttons = Array.from(document.querySelectorAll('header a,header button'))
+        .filter((el) => !el.closest('#switch') || document.body.classList.contains('floating'))
+        .map((el) => el.getBoundingClientRect())
+      return {
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        tall: buttons.some((r) => r.height > 48),
+        overlap: buttons.some((r, i) => i && buttons[i - 1].right > r.left + 1),
+        visible: buttons.every((r) => r.left >= 0 && r.right <= header.right && r.bottom <= header.bottom),
+      }
+    })
+    assert.deepEqual(dims, { overflow: 0, tall: false, overlap: false, visible: true })
+  }
   for (const [width, height] of [
     [320, 568],
     [360, 640],
     [390, 844],
     [412, 915],
+    [461, 844],
+    [521, 844],
     [844, 390],
     [820, 1180],
+    [951, 900],
     [1440, 900],
   ]) {
     await p.setViewportSize({ width, height })
     await p.waitForTimeout(300)
-    const dims = await p.evaluate(() => {
-      const buttons = Array.from(document.querySelectorAll('header a,header button')).map((el) =>
-        el.getBoundingClientRect(),
-      )
-      return {
-        overflow: document.documentElement.scrollWidth - innerWidth,
-        tall: buttons.some((r) => r.height > 48),
-        overlap: buttons.some((r, i) => i && buttons[i - 1].right > r.left + 1),
-        visible: buttons.every((r) => r.left >= 0 && r.right <= innerWidth),
-      }
-    })
-    console.log(width, dims)
-    assert.deepEqual(dims, { overflow: 0, tall: false, overlap: false, visible: true })
+    console.log('Checking navigation at', width)
+    await checkHeader(false)
     await shot('nav' + width)
+    await checkHeader(true)
+    await p.waitForTimeout(450)
+    await shot('scrolled' + width)
   }
   await p.goto(url + 'stories/90-days/')
   await p.waitForSelector('article:visible .wheel')

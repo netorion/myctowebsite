@@ -68,16 +68,6 @@ nav .cv {
   #reader .bar .mode {
     min-width: 44px;
   }
-  .floating #switch {
-    left: auto;
-    right: var(--edge);
-    bottom: max(10px, env(safe-area-inset-bottom));
-    top: auto;
-    transform: none;
-  }
-  .floating #switch .mode {
-    padding: 0 13px;
-  }
 }
 @media (max-width: 460px) {
   header,
@@ -152,29 +142,54 @@ nav .cv {
     margin-right: 5px;
   }
 }
-@media (max-height: 540px) and (orientation: landscape) {
-  .floating #switch {
-    left: calc(var(--edge) + 72px);
-    right: auto;
-    top: 5px;
-    bottom: auto;
-    transform: none;
-  }
-  .floating #switch .mode {
-    padding: 0 6px;
-  }
-}
-@media (max-height: 540px) and (orientation: landscape) and (max-width: 630px) {
+@media (max-width: 950px) {
   .floating #switch .mode span {
     display: none;
   }
   .floating #switch .mode svg {
     display: block;
+    width: 20px;
   }
   .floating #switch .mode {
     width: 44px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
   }
+  .floating.reading #switch .mode {
+    color: var(--orange);
+  }
+}
+@media (max-width: 565px) {
   .floating #switch {
-    left: calc(var(--edge) + 49px);
+    margin: 0 0 0 auto;
+  }
+  .floating nav {
+    gap: 0;
+  }
+  .floating nav .cv {
+    margin: 0 5px 0 3px;
+  }
+  .floating nav .pill svg {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .floating nav .pill {
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 389px) {
+  .floating nav .cv span span {
+    display: none;
+  }
+  .floating nav .cv svg {
+    display: block;
+    width: 15px;
+  }
+  .floating nav .cv {
+    gap: 4px;
+    margin: 0 4px 0 0;
   }
 }

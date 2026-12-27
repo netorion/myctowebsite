@@ -602,20 +602,6 @@ figure img {
   .tag {
     display: none;
   }
-  .floating #switch {
-    right: auto;
-    left: 48%;
-    bottom: auto;
-    top: 4px;
-    transform: translateX(-100%);
-  }
-  .floating #switch .mode {
-    font-size: 12px;
-    padding: 0;
-  }
-  .floating #switch svg {
-    display: none;
-  }
   .list {
     margin: 0;
   }
@@ -650,9 +636,6 @@ figure img {
   }
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  .floating #switch {
-    z-index: 9;
-  }
   .scene {
     min-height: 340px;
   }
