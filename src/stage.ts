@@ -117,7 +117,7 @@ export function createStage(canvas: HTMLCanvasElement, s: State, lost: () => voi
         y - size * n * 0.055,
         size * (n ? 0.885 - 0.045 * n : 1),
         0.16,
-        n ? -1.08 - n * 0.048 : -0.39 - s.intro * 0.42,
+        n ? -1.08 - n * 0.048 : -0.39 - Math.sin(s.intro * Math.PI) * 0.24,
         0.22 - n * 0.035,
         -n * size * 0.42,
       ]

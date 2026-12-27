@@ -1,6 +1,9 @@
 import './base.css'
 import './reader.css'
 import './responsive.css'
+import './plan.css'
+import './navigation.css'
+import { metadata, storyPath } from './metadata'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import copy from './content.json'
@@ -10,7 +13,17 @@ import { layout } from './layout'
 gsap.registerPlugin(ScrollTrigger)
 const $ = <E extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<E>(selector)!
 const all = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector))
-$('#app').innerHTML = page()
+if (!$('#app header')) $('#app').innerHTML = page()
+function updateHead(index: number) {
+  const { title, url, tags, schema } = metadata(index)
+  document.title = title
+  $<HTMLLinkElement>('link[rel=canonical]').href = url
+  for (const [name, value] of Object.entries(tags)) {
+    const el = $<HTMLMetaElement>(`meta[name="${name}"],meta[property="${name}"]`)
+    if (el) el.content = value
+  }
+  $('script[type="application/ld+json"]').textContent = JSON.stringify(schema)
+}
 const { stories } = copy,
   body = document.body,
   canvas = $<HTMLCanvasElement>('canvas')
@@ -54,7 +67,7 @@ $('.sound').onclick = async () => {
       click()
     } else await audio.suspend()
     $('.sound').setAttribute('aria-pressed', String(enabled))
-    $('.sound').lastChild!.textContent = enabled ? 'Sound on' : 'Sound off'
+    $('.sound span').textContent = $('.sound').title = enabled ? 'Sound on' : 'Sound off'
   } catch {
     $('.sound').hidden = true
   }
@@ -121,6 +134,7 @@ async function display(i: number) {
   const fromArchive = !reader.open && manual && !reading
   const changed = s.active !== i
   story = i
+  updateHead(i)
   select(i, true)
   if (fromArchive) {
     body.classList.add('locking')
@@ -152,6 +166,7 @@ async function hide() {
   const token = ++sequence
   gsap.killTweensOf(s, 'opening')
   story = -1
+  updateHead(-1)
   unmount()
   reader.close()
   body.classList.remove('locking')
@@ -166,6 +181,11 @@ async function hide() {
   if (token === sequence) origin?.focus({ preventScroll: true })
 }
 history.scrollRestoration = 'manual'
+function currentRoute() {
+  const path = location.pathname
+  const storyId = stories.find((_, i) => path === storyPath(i) || path + '/' === storyPath(i))?.id
+  return location.hash.slice(1) || storyId || ''
+}
 function route(id: string, initial = false) {
   const i = stories.findIndex((item) => item.id === id)
   if (menu.open) menu.close()
@@ -180,32 +200,34 @@ function route(id: string, initial = false) {
   } else if (id || !initial) goto(id, !initial)
 }
 function navigate(id: string) {
-  const isStory = stories.some((st) => st.id === id)
-  if (isStory) {
-    if (story >= 0) history.replaceState(history.state, '', '#' + id)
-    else history.pushState({ via: true }, '', '#' + id)
+  const i = stories.findIndex((st) => st.id === id)
+  if (i >= 0) {
+    if (story >= 0) history.replaceState(history.state, '', storyPath(i))
+    else history.pushState({ via: true }, '', storyPath(i))
   } else {
     if (story !== -1) {
       manual = false
       hide()
-      history.replaceState(null, '', '#' + id)
-    } else if (location.hash !== '#' + id) history.pushState(null, '', '#' + id)
+      history.replaceState(null, '', '/#' + id)
+    } else if (location.hash !== '#' + id) history.pushState(null, '', '/#' + id)
   }
   route(id)
 }
 function closeReader() {
   if (history.state?.via) history.back()
   else {
-    history.replaceState(null, '', '#work')
+    history.replaceState(null, '', '/#work')
     hide()
   }
 }
 document.addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest('a')
   const hash = a?.getAttribute('href')
-  if (hash?.startsWith('#') && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+  if (!hash || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+  const target = stories.find((_, i) => hash === storyPath(i))
+  if (target || hash.startsWith('#') || hash.startsWith('/#')) {
     e.preventDefault()
-    navigate(hash.slice(1))
+    navigate(target?.id ?? hash.slice(hash.indexOf('#') + 1))
   }
 })
 reader.addEventListener('cancel', (e) => {
@@ -213,7 +235,7 @@ reader.addEventListener('cancel', (e) => {
   closeReader()
 })
 all('#reader .close').forEach((b) => (b.onclick = closeReader))
-addEventListener('popstate', () => route(location.hash.slice(1)))
+addEventListener('popstate', () => route(currentRoute()))
 document.addEventListener('keydown', (e) => {
   if (!reader.open && story >= 0 && e.key === 'Escape') closeReader()
 })
@@ -224,6 +246,7 @@ const keys = [3, 6, 9, 12]
 let phase = 0
 function turn(n: number) {
   phase = n
+  $('.planPortrait').style.setProperty('--crop', String(1 + n * 0.048))
   $('.phaseCopy').textContent = stories[5].body[keys[n] + 1]
   $('.wheel').style.transform = 'rotate(' + (-122 + n * 81) + 'deg)'
   $('.dial h3').textContent = $('#p6-' + keys[n]).textContent!.replace(/^Days [\d–]+\s+/, '')
@@ -239,16 +262,34 @@ all('[data-day]').forEach(
 )
 $('#readPhase').onclick = () => jumpTo('6-' + keys[phase])
 const wheel = $('.wheel')
+let wheelX = 0,
+  turned = false
+wheel.onclick = (e) => {
+  if (!turned || e.detail === 0) {
+    turn((phase + 1) % keys.length)
+    click()
+  }
+}
+wheel.onkeydown = (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault()
+    turn((phase + (e.key === 'ArrowRight' ? 1 : -1) + keys.length) % keys.length)
+    click()
+  }
+}
 wheel.onpointerdown = (e) => {
   wheel.setPointerCapture(e.pointerId)
-  startX = e.clientX
+  wheelX = e.clientX
+  turned = false
 }
 wheel.onpointermove = (e) => {
   if (!wheel.hasPointerCapture(e.pointerId)) return
-  const d = e.clientX - startX
+  const d = e.clientX - wheelX
   if (Math.abs(d) > 36) {
     turn(gsap.utils.clamp(0, 3, phase + Math.sign(d)))
-    startX = e.clientX
+    wheelX = e.clientX
+    turned = true
+    click()
   }
 }
 let story = -1,
@@ -372,6 +413,20 @@ function introDone() {
 }
 for (const key of ['keydown', 'wheel', 'pointerdown', 'scroll'])
   addEventListener(key, introDone, { once: true, passive: true })
+// Start the name reveal immediately so a slow 3D import cannot hide text already read.
+if (first && !reading && !currentRoute() && !scrollY) {
+  gsap.fromTo(
+    'h1 span',
+    { clipPath: 'inset(0 0 65%)' },
+    {
+      clipPath: 'inset(-5% -8% -5%)',
+      stagger: 0.11,
+      duration: 0.8,
+      ease: 'power3.out',
+      clearProps: 'clipPath',
+    },
+  )
+}
 function measure() {
   const w = pin.clientWidth,
     h = size(),
@@ -448,15 +503,10 @@ async function boot() {
     }
     stage = mod.createStage(canvas, s, fallback)
 
-    if (first && scrollY === 0 && !location.hash) {
+    if (first && scrollY === 0 && !currentRoute()) {
       try {
         localStorage.seen = '1'
       } catch {}
-      gsap.fromTo(
-        'h1 span',
-        { clipPath: 'inset(0 0 65%)' },
-        { clipPath: 'inset(-5% -8% -5%)', stagger: 0.11, duration: 0.8, ease: 'power3.out' },
-      )
       gsap.fromTo(s, { intro: 1 }, { intro: 0, duration: 1.38, ease: 'power2.inOut', onUpdate: wake })
     }
     if (story >= 0) mount(story)
@@ -480,6 +530,8 @@ function applyMode() {
   body.classList.toggle('reading', reading)
   all('.mode').forEach((b) => {
     b.querySelector('span')!.textContent = reading ? 'Explore in 3D' : 'Read without motion'
+    b.setAttribute('aria-label', b.querySelector('span')!.textContent!)
+    b.title = b.querySelector('span')!.textContent!
     b.hidden = failed
   })
   if (reading) unmount()
@@ -551,5 +603,5 @@ function goto(id: string, smooth = true) {
 }
 applyMode()
 measure()
-route(location.hash.slice(1), true)
+route(currentRoute(), true)
 document.fonts.ready.then(measure)

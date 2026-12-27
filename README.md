@@ -1,6 +1,6 @@
 # Seven Diskettes
 
-Private, local portfolio for Victor Sylva. Vite, TypeScript, Three.js and GSAP ScrollTrigger. No remote fonts, analytics, backend or API keys.
+[Victor Sylva’s portfolio](https://victorsylva.vercel.app/). Vite, TypeScript, Three.js and GSAP ScrollTrigger. No remote fonts, analytics, backend or API keys.
 
 ## Run
 
@@ -12,10 +12,10 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open the loopback URL 
 - Set `cvUrl` to a public PDF path such as `/executive.pdf` and place that PDF in `public/` only when it is approved for public distribution. An empty string hides the link.
 - The site uses the included WebP assets. To regenerate them, place the private originals in `../photos/` beside the repository and run `npm run photos`. The hero matte follows the supplied studio crop.
 - `src/model.ts`, `src/stage.ts` and `src/worlds.ts` control the disk, camera and project miniatures. Run `node scripts/still.mjs` with the dev server active to refresh the static disk stills.
-- The Index, archive and next-story links use hashes, for example `/#ngx` and `/#90-days`. The browser stores the edition and intro preference locally. Sound starts off on every load.
+- Each story has a static URL such as `/stories/90-days/`. Older links such as `/#90-days` still open the interactive reader. The browser stores the edition and intro preference locally. Sound starts off on every load.
 
 ## Build and review
 
-`npm run build` type checks and writes the static production site to `dist/`. Test it with `npm run preview`. Only the contents of `dist/` belong on a static host at its root. Keep the project directory, brief, original photos, and review files private. No deployment is configured.
+`npm run build` type checks and generates the static site, including HTML for each story, the sitemap, robots.txt and a social image. Edit the production hostname in `src/metadata.ts` if the domain changes. Run `npm run preview` after building and `node scripts/publication.mjs` for checks on port 4173. Vercel deploys the main branch from GitHub. The output directory is `dist/`. Keep the brief, original photos, and review files private.
 
 With a local Chrome installation and the dev server on 5174, use `node scripts/look.mjs desktop tablet phone`, `node scripts/review.mjs`, `node scripts/review.mjs phone` and `node scripts/access.mjs`. Review images are written to `review/`. On Windows x64, `node scripts/film.mjs` captures the scroll transition in Chrome at stepped scroll positions and encodes the frames with FFmpeg. The clip illustrates the choreography and is not a performance benchmark.

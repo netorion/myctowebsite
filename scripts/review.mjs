@@ -1,13 +1,20 @@
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
-const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+const b = await chromium.launch({
+  channel: 'chrome',
+  args: ['--enable-unsafe-swiftshader'],
+})
 const phone = process.argv.includes('phone'),
   width = phone ? 390 : 1440,
   height = phone ? 844 : 900
-const url = 'http://127.0.0.1:5174/'
-const p = await b.newPage({ viewport: { width, height }, isMobile: phone, hasTouch: phone })
-p.setDefaultTimeout(6500)
+const url = process.env.REVIEW_URL || 'http://127.0.0.1:5174/'
+const p = await b.newPage({
+  viewport: { width, height },
+  isMobile: phone,
+  hasTouch: phone,
+})
+p.setDefaultTimeout(16000)
 const wait = (t) => p.waitForTimeout(t)
 const errors = []
 p.on('pageerror', (e) => {
@@ -30,15 +37,24 @@ try {
   await p.goto(url)
   await p.waitForSelector('.live')
   await wait(1500)
+  await shot('home')
   await p.click('.sound')
+  await p.waitForSelector('.sound[aria-pressed="true"]')
   await p.click('.sound')
+  await p.waitForSelector('.sound[aria-pressed="false"]')
   await p.click('.actions a')
   await p.waitForFunction(() => Math.abs(window.scrollY - innerHeight) < 3)
+  await shot('archive')
   await p.focus('#drag')
   await p.keyboard.press('ArrowRight')
   assert.equal(await p.textContent('.count'), '02 / 07')
   await p.keyboard.press('ArrowLeft')
   await p.click('#inspect')
+  const area = await p.locator('#drag').boundingBox()
+  await p.mouse.move(width * 0.38, area.y + area.height * 0.5)
+  await p.mouse.down()
+  await p.mouse.move(width * 0.65, area.y + area.height * 0.58, { steps: 7 })
+  await p.mouse.up()
   await p.click('#flip')
   await p.click('#light')
   await wait(600)
@@ -58,11 +74,20 @@ try {
       await p.focus('input.compare')
       await p.keyboard.press('Home')
       await p.keyboard.press('End')
+      assert.equal(await p.inputValue('.compare'), '100')
       await p.keyboard.press('Home')
+      assert.equal(await p.inputValue('.compare'), '0')
     }
     if (i === 1) {
+      const corridor = await p.locator('.scene1').boundingBox()
+      await p.mouse.move(width * 0.8, corridor.y + corridor.height * 0.58, {
+        steps: 5,
+      })
       await p.click('#demo')
       assert.equal(await p.textContent('#chat'), 'WhatsApp')
+      await p.waitForTimeout(540)
+      await p.click('#demo')
+      assert.equal(await p.textContent('#chat'), 'In-app chat')
     }
     if (i === 2) {
       await p.focus('.route input')
@@ -73,14 +98,37 @@ try {
       await p.click('#pull')
       assert.match(await p.textContent('#time'), /Under/)
       await shot('receipt')
+      await p.click('#pull')
+      assert.match(await p.textContent('#time'), /Several hours/)
+      const receipt = await p.locator('.scene3').boundingBox()
+      await p.mouse.move(width * 0.57, receipt.y + receipt.height * 0.38)
+      await p.mouse.down()
+      await p.mouse.move(width * 0.57, receipt.y + receipt.height * 0.61, {
+        steps: 5,
+      })
+      await p.mouse.up()
+      assert.match(await p.textContent('#time'), /Under 30 minutes/)
     }
     if (i === 4) {
-      await p.click('[data-target="5-7"]')
-      await wait(800)
-      assert.ok((await p.locator('#p5-7').boundingBox()).y < 200)
+      for (const target of ['5-1', '5-7', '5-10']) {
+        await p.click('[data-target="' + target + '"]')
+        await p.waitForFunction((key) => {
+          const reader = document.getElementById('reader')
+          const bar = reader.querySelector('.bar').getBoundingClientRect()
+          const heading = document.getElementById('p' + key).getBoundingClientRect()
+          const atBottom = reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 2
+          return (
+            heading.top >= bar.bottom && heading.bottom <= innerHeight && (heading.top < 200 || atBottom)
+          )
+        }, target)
+        await wait(350)
+      }
     }
     if (i === 5) {
-      for (const n of [1, 2, 3]) await p.click('[data-day="' + n + '"]')
+      for (const n of [1, 2, 3]) {
+        await p.click('[data-day="' + n + '"]')
+        assert.equal(await p.textContent('.phaseCopy'), await p.textContent('#p6-' + (4 + n * 3)))
+      }
       await p.click('#readPhase')
       await wait(900)
     }
@@ -106,7 +154,7 @@ try {
   await p.click('#menu a[href="#role"]')
   await wait(1250)
   await shot('role')
-  await p.click('nav a')
+  await p.click('nav a[href="#contact"]')
   await wait(1000)
   await shot('contact')
   assert.equal(await p.getAttribute('footer .hot', 'href'), 'mailto:victorsylva@gmail.com')

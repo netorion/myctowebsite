@@ -4,15 +4,42 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0b0c0e" />
-    <title>Victor Sylva — CTO and product leader based in Dubai</title>
-    <meta
-      name="description"
-      content="I build engineering teams and help them decide what’s worth building next. Explore seven stories about my work."
-    />
     <link rel="icon" href="/vs.svg" />
     <link rel="preload" href="/img/studio941.webp" as="image" fetchpriority="high" />
   </head>
   <body>
+    <noscript
+      ><style>
+        button,
+        #switch,
+        .inspectUI,
+        .object,
+        .quote {
+          display: none !important;
+        }
+        #top,
+        .pin {
+          height: auto !important;
+          position: relative !important;
+          overflow: visible !important;
+        }
+        .pin .hero {
+          position: relative;
+          height: 100svh;
+        }
+        .pin .archive {
+          position: relative;
+          display: block;
+          opacity: 1;
+          visibility: visible;
+          padding: var(--bar) var(--pad);
+        }
+        .archive .list {
+          height: auto;
+          overflow: visible;
+        }
+      </style></noscript
+    >
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
-const url = 'http://127.0.0.1:5174/'
+const url = process.env.REVIEW_URL || 'http://127.0.0.1:5174/'
 try {
   for (const mode of ['reduced', 'blocked', 'touch']) {
     const p = await b.newPage({
@@ -10,7 +10,7 @@ try {
       hasTouch: true,
       reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference',
     })
-    p.setDefaultTimeout(6000)
+    p.setDefaultTimeout(15000)
     if (mode === 'blocked')
       await p.addInitScript(() => {
         const get = HTMLCanvasElement.prototype.getContext
@@ -51,7 +51,7 @@ try {
       await p.tap('#demo')
       await p.tap('#reader .close')
       await p.waitForTimeout(900)
-      await p.tap('a[href="#palm-tourism"]')
+      await p.tap('.list a[href="/stories/palm-tourism/"]')
       await p.waitForSelector('.scene2 canvas')
       await p.waitForTimeout(750)
       await p.screenshot({ path: 'review/route.png' })

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { gsap } from 'gsap'
 import { box, paint, studio } from './model'
 export interface Experience {
   render: (renderer: T.WebGLRenderer, w: number, h: number) => void
@@ -91,6 +92,11 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
     el.addEventListener(event, fn, { signal: abort.signal })
   }
   const range = root.querySelector('input')
+  // Keep moving the camera and receipt only while a transition is active.
+  const motion = { progress: 0 }
+  const transition = (progress: number, tick = wake) => {
+    gsap.to(motion, { progress, duration: 0.46, ease: 'power2.inOut', overwrite: true, onUpdate: tick })
+  }
   let amount = Number(range?.value ?? 0) / 100,
     side = 0,
     up = 0
@@ -192,11 +198,13 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
     for (let j = 0; j < 5; j++) glow(0, 3.54, -j * 3.8 - 1, 2.4, 0x549790)
     point(0, 3, 1, 0x47ffff, 13)
     const demo = root.querySelector('button')!
+    motion.progress = amount = Number(demo.getAttribute('aria-pressed') === 'true')
     on(demo, 'click', () => {
       amount = 1 - amount
+      demo.setAttribute('aria-pressed', String(!!amount))
       root.querySelector('strong')!.textContent = amount ? 'WhatsApp' : 'In-app chat'
       demo.firstChild!.textContent = amount ? 'During the demo ' : 'After the demo '
-      wake()
+      transition(amount)
     })
     on(root, 'pointermove', (e) => {
       const rect = root.getBoundingClientRect()
@@ -205,8 +213,8 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
       wake()
     })
     arrange = () => {
-      camera.position.set(side * 2, 1.68 - up * 0.8, 5 - side * 2 - amount * 4)
-      camera.lookAt(amount ? 2.8 : 0, 1.88, -8)
+      camera.position.set(side * 2, 1.68 - up * 0.8, 5 - side * 2 - motion.progress * 4)
+      camera.lookAt(motion.progress * 2.8, 1.88, -8)
     }
   } else if (i === 2) {
     const sand = mat(0xd3813a, 0.05, 0.87)
@@ -312,49 +320,67 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
     for (let j = 0; j < 26; j++)
       box(paper, black, 0.011 + (j % 4) * 0.011, 0.003, 0.26, -0.671 + j * 0.053, 0.017, 2.06)
     for (let j = 0; j < 4; j++) box(paper, base, 1.33 - j * 0.12, 0.002, 0.027, 0, 0.017, 1.43 + j * 0.1)
+    const receiptLines: T.Mesh[] = []
     for (const [j, str] of [
       'R E S P O N S E   T I M E',
       'Several hours',
       'Under 30 minutes',
     ].entries()) {
-      mesh(
+      const line = mesh(
         paper,
         new T.PlaneGeometry(1.7, 0.24),
         textPlate(str, 1.5, 0.2, '#17171c'),
         0,
         0.021,
         0.33 + j * 0.37,
-      ).rotation.x = -Math.PI / 2
+      )
+      line.rotation.x = -Math.PI / 2
+      receiptLines.push(line)
     }
     point(1, 4, 1, 0xa5c5ff, 7)
     const pull = root.querySelector('button')!
-    let start = 0
+    let start: number | undefined
+    const roll = () => {
+      paper.scale.z = 0.32 + motion.progress * 0.99
+      paper.rotation.x = 0.11 + motion.progress * 0.14
+      receiptLines[2].visible = motion.progress > 0.48
+      wake()
+    }
     const update = () => {
       root.querySelector('strong')!.textContent = amount ? 'Under 30 minutes' : 'Several hours'
       pull.firstChild!.textContent = amount ? 'Reset receipt ' : 'Pull receipt '
-      paper.scale.z = amount ? 1.31 : 0.32
-      paper.rotation.x = amount ? 0.25 : 0.11
-      wake()
+      transition(amount, roll)
     }
-    update()
+    amount = 0
+    roll()
+    root.querySelector('strong')!.textContent = 'Several hours'
+    pull.firstChild!.textContent = 'Pull receipt '
     on(pull, 'click', () => {
       amount = 1 - amount
       update()
     })
     on(root, 'pointerdown', (e) => {
+      if (e.target.closest('button')) return
+      root.setPointerCapture(e.pointerId)
       start = e.clientY
     })
+    on(root, 'pointercancel', () => {
+      start = undefined
+    })
     on(root, 'pointerup', (e) => {
-      if (Math.abs(e.clientY - start) > 20) {
+      if (start !== undefined && Math.abs(e.clientY - start) > 20) {
         amount = +(e.clientY > start)
         update()
       }
+      start = undefined
     })
     arrange = (ratio) => {
-      terminal.position.x = ratio > 1.45 ? 1.72 : 0
-      terminal.rotation.y = -0.42
+      const compact = ratio <= 1.45
+      terminal.position.x = compact ? -0.14 : 1.72
+      terminal.rotation.y = compact ? 0.37 : -0.42
+      terminal.scale.setScalar(compact ? 0.72 : 1)
       camera.position.set(1, 6.1, 9.9)
-      camera.lookAt(0, ratio > 1.45 ? 0.87 : -0.47, 1.23)
+      camera.lookAt(0, compact ? -0.92 : 0.87, 1.23)
     }
   }
   return {
@@ -378,6 +404,7 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
       } else renderer.render(scene, camera)
     },
     dispose() {
+      gsap.killTweensOf(motion)
       abort.abort()
       resources.forEach((res) => res.dispose())
       scene.traverse((obj) => {

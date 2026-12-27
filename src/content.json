@@ -1,5 +1,5 @@
 {
-  "cvUrl": "",
+  "cvUrl": "/Victor_Sylva_CTO_CV.pdf",
   "name": "Victor Sylva",
   "role": "CTO and product leader based in Dubai",
   "intro": "I build engineering teams and help them decide what’s worth building next.",
@@ -20,6 +20,7 @@
   "stories": [
     {
       "id": "ngx",
+      "description": "How I helped Nigerian Exchange Group move from SharePoint to WordPress, get the public site live and plan for managed cloud hosting.",
       "name": "Nigerian Exchange Group",
       "title": "An award-winning site that was hard to update",
       "body": [
@@ -39,6 +40,7 @@
     },
     {
       "id": "aacehims",
+      "description": "As co-founder and CTO of AaceHIMS, I learned why hospital staff chose WhatsApp after a promising demo and what to ask before building features.",
       "name": "AaceHIMS",
       "title": "The features people liked but rarely used",
       "body": [
@@ -58,6 +60,7 @@
     },
     {
       "id": "palm-tourism",
+      "description": "How I turned Palm Tourism’s internal booking platform into a subscription product and gained four paying businesses in six months.",
       "name": "Palm Tourism",
       "title": "From an internal booking system to a subscription product",
       "body": [
@@ -68,6 +71,7 @@
     },
     {
       "id": "netplus",
+      "description": "How live monitoring at NetPlusDotCom shortened the support team’s response time for failed payments from several hours to under 30 minutes.",
       "name": "NetPlusDotCom",
       "title": "The first 30 minutes after a payment fails",
       "body": [
@@ -79,6 +83,7 @@
     },
     {
       "id": "team",
+      "description": "How I lead engineering teams, set standards, mentor junior developers and handle disagreements with a CEO.",
       "name": "",
       "title": "What my team can expect from me",
       "body": [
@@ -99,6 +104,7 @@
     },
     {
       "id": "90-days",
+      "description": "My first 90 days as CTO in three phases, from understanding business risks to protecting the service and delivering visible improvements.",
       "name": "",
       "title": "My first 90 days as CTO",
       "body": [
@@ -120,6 +126,7 @@
     },
     {
       "id": "about-victor",
+      "description": "My path from building a website on seven diskettes in Nigeria to leading technology teams in Dubai, and what I want to build next.",
       "name": "",
       "title": "Who built this?",
       "body": [

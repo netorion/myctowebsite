@@ -1,0 +1,151 @@
+/* The portrait and dial share a single scene; only the camera crop changes. */
+.planPortrait {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  width: 45%;
+  min-height: max(52svh, 460px);
+  overflow: hidden;
+  background: linear-gradient(116deg, #394960, #101925 92%);
+}
+.planPortrait img {
+  position: absolute;
+  inset: 0;
+  width: 83%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transform-origin: 50% 5%;
+  transform: scale(var(--crop, 1));
+  transition: transform 0.72s cubic-bezier(0.2, 0.75, 0.26, 1);
+  mask-image: linear-gradient(90deg, black 60%, transparent 100%);
+}
+.planPortrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #0b111bac, transparent 36%), linear-gradient(90deg, transparent 71%, #101925);
+}
+.dial {
+  background: linear-gradient(105deg, #101925 50%, #0b1017);
+  padding: 0;
+  align-items: center;
+  gap: 3vw;
+  justify-content: start;
+}
+.dial .phases {
+  width: 46%;
+  padding: 40px 0;
+}
+.phaseTabs {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  border-bottom: 1px solid #546070;
+}
+.phaseTabs button {
+  margin: 0;
+  position: relative;
+  font-size: clamp(13px, 1.15vw, 18px);
+  letter-spacing: -0.02em;
+}
+.phaseTabs button:after {
+  content: '';
+  height: 2px;
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  background: var(--orange);
+  transform: scaleX(0);
+  transition: transform 0.35s;
+}
+.phaseTabs [aria-pressed='true']:after {
+  transform: scaleX(1);
+}
+.dial .wheel {
+  position: absolute;
+  z-index: 1;
+  right: 1.5vw;
+  bottom: 8%;
+  width: min(14vw, 25vh);
+  margin: 0;
+  box-shadow:
+    inset 0 0 0 5px #0a101c,
+    inset 0 0 0 7px #9dabb9,
+    0 0 0 1px #121316,
+    0 13px 32px #0008;
+}
+.dial .wheel:active {
+  cursor: grabbing;
+}
+.dial .wheel i {
+  border-radius: 3px;
+}
+.phaseCopy {
+  color: #e0e5eb;
+  line-height: 1.55;
+  min-height: 7.75em;
+}
+#readPhase {
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+.printPhoto img[src*='blue'] {
+  object-position: center 5%;
+  margin-top: 0;
+}
+@media (max-width: 900px), (max-aspect-ratio: 93/100) {
+  .dial {
+    flex-direction: column;
+    gap: 0;
+  }
+  .planPortrait {
+    width: 100%;
+    min-height: clamp(215px, 31svh, 360px);
+  }
+  .planPortrait img {
+    width: min(75%, 420px);
+    object-position: 50% 1%;
+  }
+  .planPortrait:after {
+    background:
+      linear-gradient(0deg, #101925, transparent 25%), linear-gradient(90deg, transparent 55%, #101925);
+  }
+  .dial .wheel {
+    width: min(33vw, 19svh);
+    right: 10%;
+    bottom: 18%;
+  }
+  .dial .phases {
+    width: 88%;
+    max-width: 650px;
+    text-align: left;
+    padding: 3px 0 24px;
+  }
+  .phaseTabs button {
+    font-size: clamp(11px, 3.4vw, 16px);
+  }
+  .dial h3 {
+    font-size: clamp(24px, 5vw, 35px);
+  }
+  .phaseCopy {
+    margin: 0;
+    width: 100%;
+    min-height: 0;
+  }
+}
+@media (min-width: 901px) and (max-height: 650px) {
+  .dial .phases {
+    padding: 24px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planPortrait img,
+  .wheel,
+  .phaseTabs button:after {
+    transition: none;
+  }
+}
