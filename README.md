@@ -1,6 +1,6 @@
 # Seven Diskettes
 
-[Victor Sylva’s portfolio](https://victorsylva.vercel.app/). Vite, TypeScript, Three.js and GSAP ScrollTrigger. No remote fonts, analytics, backend or API keys.
+[Victor Sylva’s portfolio](https://victorsylva.vercel.app/). Vite, TypeScript, Three.js and GSAP. No remote fonts, analytics, backend or API keys.
 
 ## Run
 
@@ -10,8 +10,9 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open the loopback URL 
 
 - `src/content.json` contains Victor’s copy, links, story order and URL slugs. A paragraph starting with "# " is a heading. Keep paragraph order when editing in place. If adding sections, update the leadership chapter and 90-day navigation targets in `src/page.ts` and `src/main.ts`.
 - Set `cvUrl` to a public PDF path such as `/executive.pdf` and place that PDF in `public/` only when it is approved for public distribution. An empty string hides the link.
-- The site uses the included WebP assets. To regenerate them, place the private originals in `../photos/` beside the repository and run `npm run photos`. The hero matte follows the supplied studio crop.
+- The site uses the included AVIF and WebP assets. To regenerate them, place the private originals in `../photos/` beside the repository and run `npm run photos`. The hero matte follows the supplied studio crop.
 - `src/model.ts`, `src/stage.ts` and `src/worlds.ts` control the disk, camera and project miniatures. Run `node scripts/still.mjs` with the dev server active to refresh the static disk stills.
+- `src/viewport.ts` runs the same Three.js scene in a worker or, when offscreen rendering is unavailable, in the document. Only one renderer loads per visit under normal conditions. `src/controls.ts` handles the story controls on the main thread. The reading edition works without WebGL.
 - Each story has a static URL such as `/stories/90-days/`. Older links such as `/#90-days` still open the interactive reader. The browser stores the edition and intro preference locally. Sound starts off on every load.
 
 ## Build and review

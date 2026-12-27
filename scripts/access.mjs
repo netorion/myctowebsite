@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 const url = process.env.REVIEW_URL || 'http://127.0.0.1:5174/'
 try {
-  for (const mode of ['reduced', 'blocked', 'touch']) {
+  for (const mode of ['reduced', 'blocked', 'in-page', 'touch']) {
     const p = await b.newPage({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -11,6 +11,13 @@ try {
       reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference',
     })
     p.setDefaultTimeout(15000)
+    if (mode === 'in-page' || mode === 'blocked') {
+      await p.addInitScript(() => {
+        Object.defineProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen', {
+          value: undefined,
+        })
+      })
+    }
     if (mode === 'blocked')
       await p.addInitScript(() => {
         const get = HTMLCanvasElement.prototype.getContext
@@ -19,7 +26,7 @@ try {
         }
       })
     await p.goto(url)
-    if (mode !== 'touch') {
+    if (mode === 'reduced' || mode === 'blocked') {
       await p.waitForSelector('.reading')
       await p.screenshot({ path: 'review/' + mode + '.png' })
       await p.tap('.actions a')
@@ -31,6 +38,7 @@ try {
       console.log(mode, 'reading and opening passed')
     } else {
       await p.waitForSelector('.live')
+      assert.equal(p.workers().length, mode === 'touch' ? 1 : 0)
       await p.tap('.actions a')
       await p.waitForFunction(() => Math.abs(scrollY - innerHeight) < 3)
       const session = await p.context().newCDPSession(p)

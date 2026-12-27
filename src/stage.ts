@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { makeDisks, studio } from './model'
-import type { Experience } from './worlds'
+import { environment, type Experience } from './worlds'
+import type { View } from './controls'
 import { layout } from './layout'
 
 export type State = {
@@ -16,7 +17,20 @@ export type State = {
   intro: number
   drag: number
 }
-export function createStage(canvas: HTMLCanvasElement, s: State, lost: () => void) {
+export type Setup = { ratio: number; names: string[] }
+export type Frame = { state: State; view?: View; width: number; height: number; time: number }
+export type Request =
+  | { type: 'init'; canvas: OffscreenCanvas; setup: Setup }
+  | { type: 'draw'; frame: Frame }
+  | { type: 'hit'; x: number; y: number; id: number }
+  | { type: 'release' }
+export type Reply =
+  | { type: 'ready' }
+  | { type: 'lost' }
+  | { type: 'hit'; index: number; id: number }
+  | { type: 'drawn'; again: boolean; transform: string; origin: string; opacity: string }
+
+export function createStage(canvas: HTMLCanvasElement | OffscreenCanvas, setup: Setup) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -25,20 +39,19 @@ export function createStage(canvas: HTMLCanvasElement, s: State, lost: () => voi
   })
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.08
-  const weak = navigator.hardwareConcurrency <= 4
-  renderer.setPixelRatio(Math.min(devicePixelRatio, weak ? 1.1 : 1.7))
+  renderer.setPixelRatio(setup.ratio)
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(32, 1, 50, 18000)
-  const envs = [studio(), studio(true)]
-  scene.environment = envs[0]
+  const day = studio()
+  let nightMap: T.Texture | undefined
+  scene.environment = day
   const key = new T.DirectionalLight(0xfff7eb, 2.2),
     rim = new T.DirectionalLight(0xffefe3, 3.1),
     bounce = new T.PointLight(0xff4209, 10)
   key.position.set(-4, 6, 5)
   rim.position.set(3, 1, -2)
   scene.add(key, rim, bounce, new T.HemisphereLight(0xfffaff, 0xbfbfbf, 0.41))
-  const disks = makeDisks()
-  disks.forEach((d) => scene.add(d.g))
+  let models: ReturnType<typeof makeDisks> | undefined
   const ray = new T.Raycaster()
   let world: Experience | undefined,
     w = 0,
@@ -47,33 +60,48 @@ export function createStage(canvas: HTMLCanvasElement, s: State, lost: () => voi
     old = -1,
     focus = -1,
     last = 0,
-    running = false,
-    onscreen = true,
-    asleep = false,
-    frame = 0,
+    worldIndex = -1,
     night = false
   const mix = T.MathUtils.lerp,
     step = T.MathUtils.smoothstep
-  const poses = disks.map(() => Array(7).fill(0))
-  function measure() {
-    w = canvas.clientWidth
-    h = canvas.clientHeight
-    if (!w || !h) return
+  const poses = setup.names.map(() => Array(7).fill(0))
+  function measure(width: number, height: number) {
+    w = width
+    h = height
     renderer.setSize(w, h, false)
     cam.aspect = w / h
     cam.position.z = Math.max(w, h) * 1.62
     cam.fov = (360 / Math.PI) * Math.atan((h * 0.5) / cam.position.z)
     cam.updateProjectionMatrix()
     dirty = true
-    wake()
   }
-  function draw(t: number) {
-    running = false
-    if (asleep || !onscreen || document.hidden || !w || !h) return
-    if (world) {
-      world.render(renderer, w, h)
-      return
+  function release() {
+    world?.dispose()
+    world = undefined
+    worldIndex = -1
+    dirty = true
+    renderer.setScissorTest(false)
+    renderer.setClearColor(0, 0)
+  }
+  function draw({ state: s, view, width, height, time: t }: Frame): Reply {
+    const result: Reply = { type: 'drawn', again: false, transform: '', origin: '', opacity: '' }
+    if (width !== w || height !== h) measure(width, height)
+    if ((view?.index ?? -1) !== worldIndex) {
+      release()
+      if (view) {
+        world = environment(view.index, day)
+        worldIndex = view.index
+      }
     }
+    if (world && view) {
+      world.render(renderer, w, h, view)
+      return result
+    }
+    if (!models) {
+      models = makeDisks(setup.names)
+      models.forEach((d) => scene.add(d.g))
+    }
+    const disks = models
     const dt = Math.min(0.07, (t - last) * 0.001)
     last = t
     const { mobile, x, y, size } = layout(w, h)
@@ -92,7 +120,7 @@ export function createStage(canvas: HTMLCanvasElement, s: State, lost: () => voi
     const zoom = step(s.opening, 0.22, 1)
     const scale = 1 + zoom ** 3 * 14
     const dim = s.dark && s.inspect
-    scene.environment = envs[+dim]
+    scene.environment = dim ? (nightMap ??= studio(true)) : day
     scene.environmentIntensity = dim ? 0.52 : 1.22
     key.color.set(dim ? 0x929dff : 0xfff7ee)
     key.intensity = dim ? 1.4 : 2.05
@@ -173,8 +201,8 @@ export function createStage(canvas: HTMLCanvasElement, s: State, lost: () => voi
     bounce.intensity = size * size * 0.19
     if (zoom) {
       const slot = disks[a].g.localToWorld(new T.Vector3(0.12, 0.66, 0.058)).project(cam)
-      canvas.style.transformOrigin = (slot.x + 1) * 50 + '% ' + (1 - slot.y) * 50 + '%'
-      canvas.style.transform =
+      result.origin = (slot.x + 1) * 50 + '% ' + (1 - slot.y) * 50 + '%'
+      result.transform =
         'translate(' +
         -slot.x * w * zoom * 0.5 +
         'px,' +
@@ -182,47 +210,21 @@ export function createStage(canvas: HTMLCanvasElement, s: State, lost: () => voi
         'px) scale(' +
         scale +
         ')'
-      canvas.style.opacity = String(1 - step(zoom, 0.72, 1))
-    } else {
-      canvas.style.transform = ''
-      canvas.style.opacity = ''
+      result.opacity = String(1 - step(zoom, 0.72, 1))
     }
     renderer.render(scene, cam)
-    document.body.classList.add('live')
     dirty = false
-    if (animate && (moving || t - focus < 450)) wake()
+    result.again = animate && (moving || t - focus < 450)
+    return result
   }
-  function wake() {
-    if (!running && !asleep && onscreen && !document.hidden) {
-      running = true
-      frame = requestAnimationFrame(draw)
-    }
-  }
-  const resize = new ResizeObserver(measure)
-  resize.observe(canvas)
-  const observer = new IntersectionObserver(([e]) => {
-    onscreen = e.isIntersecting
-    wake()
-  })
-  observer.observe(canvas)
-  document.addEventListener('visibilitychange', wake)
-  canvas.addEventListener('webglcontextlost', lost)
-  measure()
   return {
-    wake,
-    measure,
-    pause(v: boolean) {
-      asleep = v
-      if (!v) measure()
-    },
+    draw,
+    release,
     hit(x: number, y: number) {
-      const b = canvas.getBoundingClientRect()
-      ray.setFromCamera(
-        new T.Vector2(((x - b.left) / b.width) * 2 - 1, 1 - ((y - b.top) / b.height) * 2),
-        cam,
-      )
+      if (!models || world) return -1
+      ray.setFromCamera(new T.Vector2(x, y), cam)
       const item = ray.intersectObjects(
-        disks.map((d) => d.g),
+        models.map((d) => d.g),
         true,
       )[0]
       if (!item) return -1
@@ -230,23 +232,10 @@ export function createStage(canvas: HTMLCanvasElement, s: State, lost: () => voi
       while (obj.parent && obj.parent !== scene) obj = obj.parent
       return Number(obj.name)
     },
-    show(next?: Experience) {
-      world?.dispose()
-      world = next
-      renderer.setScissorTest(false)
-      renderer.setClearColor(0, 0)
-      canvas.style.transform = ''
-      canvas.style.opacity = ''
-      measure()
-    },
     dispose() {
-      asleep = true
-      cancelAnimationFrame(frame)
-      resize.disconnect()
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', wake)
-      canvas.removeEventListener('webglcontextlost', lost)
-      world?.dispose()
+      release()
+      day.dispose()
+      nightMap?.dispose()
       renderer.dispose()
     },
   }

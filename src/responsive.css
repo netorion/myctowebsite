@@ -33,8 +33,8 @@
     padding: 0 18px;
     gap: 12px;
   }
-  #switch:not(.floating #switch) {
-    left: calc(var(--pad) + 200px);
+  .actions {
+    gap: 20px;
   }
   .mode {
     font-size: 13px;
@@ -87,7 +87,7 @@
   .matte {
     display: none;
   }
-  h1 {
+  .hero h1 {
     font-size: 17.3vw;
     top: calc(45svh - 12vw);
     z-index: 1;
@@ -112,9 +112,9 @@
     min-height: 52px;
     font-size: 14px;
   }
-  #switch {
-    left: auto;
-    right: var(--pad);
+  .actions {
+    gap: 6px;
+    justify-content: space-between;
   }
   .mode {
     font-size: 13px;
@@ -253,7 +253,7 @@
   .headline {
     padding: 36px var(--pad);
   }
-  .headline h2 {
+  .headline h1 {
     font-size: 9.1vw;
   }
   .scene {
@@ -290,7 +290,7 @@
     width: 92%;
     text-align: center;
   }
-  .dial h3 {
+  .dial h2 {
     font-size: 22px;
   }
   .dial button {
@@ -355,7 +355,7 @@
     font-size: 13px;
     padding: 0 14px;
   }
-  #switch svg,
+  .actions .mode svg,
   .bar a svg {
     display: none;
   }
@@ -386,7 +386,7 @@
   .intro .hot {
     min-height: 44px;
   }
-  h1 {
+  .hero h1 {
     font-size: 23svh;
     top: 17%;
   }
@@ -411,9 +411,9 @@
     overflow: auto;
     height: 80svh;
   }
-  #switch {
-    right: 2vw;
-    left: auto;
+  .actions {
+    gap: 16px;
+    justify-content: space-between;
   }
 }
 .pin {
@@ -455,7 +455,7 @@
     --left: calc(72vw - var(--photo) * 0.49);
     --pt: calc(26svh - var(--photo) * 0.288);
   }
-  h1 {
+  .hero h1 {
     top: calc(41.5svh - 12vw);
   }
   .intro {
@@ -463,9 +463,9 @@
   }
 }
 @media (min-width: 560px) and (max-aspect-ratio: 93/100) {
-  #switch:not(.floating #switch) {
-    left: calc(var(--pad) + 220px);
-    right: auto;
+  .actions {
+    justify-content: start;
+    gap: 20px;
   }
   .mode {
     font-size: 15px;
@@ -560,7 +560,7 @@ figure img {
 @media (max-height: 540px) and (orientation: landscape) {
   .intro {
     top: 57%;
-    right: auto;
+    right: 2vw;
   }
   .intro p {
     max-width: 34vw;
@@ -662,5 +662,16 @@ figure img {
     text-align: left;
     margin: 24px auto 8px;
     width: 92%;
+  }
+}
+@media (min-width: 761px) and (max-width: 945px) and (min-aspect-ratio: 93/100) and (min-height: 541px) {
+  .intro .actions {
+    gap: 12px;
+  }
+  .intro .mode {
+    font-size: 12px;
+  }
+  .intro .mode svg {
+    display: none;
   }
 }

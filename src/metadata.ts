@@ -8,7 +8,10 @@ export function metadata(i: number) {
     : copy.name + ' — ' + copy.role
   const description =
     story?.description ??
-    copy.intro + ' Explore my work in capital markets, healthcare, travel and payments.'
+    copy.name +
+      ', ' +
+      copy.role +
+      '. Explore how I build engineering teams and products across capital markets, healthcare, travel and payments.'
   const url = site + (story ? storyPath(i) : '/')
   const image = site + '/victor-sylva.jpg'
   const person = {
@@ -23,6 +26,8 @@ export function metadata(i: number) {
   }
   const schema = {
     '@context': 'https://schema.org',
+    '@id': url + (story ? '#article' : '#profile'),
+    isPartOf: { '@type': 'WebSite', '@id': site + '/#website', url: site + '/', name: copy.name },
     url,
     description,
     inLanguage: 'en',
@@ -36,6 +41,7 @@ export function metadata(i: number) {
     schema,
     tags: {
       description,
+      robots: 'index,follow,max-image-preview:large',
       'og:type': story ? 'article' : 'profile',
       'og:site_name': copy.name,
       'og:title': title,
@@ -49,6 +55,7 @@ export function metadata(i: number) {
       'twitter:title': title,
       'twitter:description': description,
       'twitter:image': image,
+      'twitter:image:alt': 'Victor Sylva in a light grey suit',
     },
   }
 }

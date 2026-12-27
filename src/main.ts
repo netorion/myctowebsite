@@ -5,15 +5,16 @@ import './plan.css'
 import './navigation.css'
 import { metadata, storyPath } from './metadata'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { viewport } from './viewport'
+import { controls } from './controls'
 import copy from './content.json'
-import { page, num } from './page'
+import { dialogs, page, num } from './page'
 import type { State } from './stage'
 import { layout } from './layout'
-gsap.registerPlugin(ScrollTrigger)
 const $ = <E extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<E>(selector)!
 const all = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector))
 if (!$('#app header')) $('#app').innerHTML = page()
+$('#app').insertAdjacentHTML('beforeend', dialogs())
 function updateHead(index: number) {
   const { title, url, tags, schema } = metadata(index)
   document.title = title
@@ -32,7 +33,7 @@ const menu = $<HTMLDialogElement>('#menu'),
   work = $('#work'),
   drag = $('#drag'),
   pin = $('.pin')
-let stage: ReturnType<typeof import('./stage').createStage> | undefined
+let stage: Awaited<ReturnType<typeof viewport>> | undefined
 let loading = false,
   failed = false,
   reading = matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -93,32 +94,25 @@ function click(type = 0) {
     src.start(ctx.currentTime + delay)
   }
 }
-let mountId = 0
+let scene: ReturnType<typeof controls> | undefined
 function unmount() {
-  mountId++
-  stage?.pause(true)
-  $('#layer').append(canvas)
-  stage?.show()
-  if (!reading) stage?.pause(false)
+  scene?.dispose()
+  scene = undefined
+  if (!stage) return
+  stage.pause(true)
+  $('#layer').append(stage.canvas)
+  stage.show()
+  if (!reading) stage.pause(false)
 }
-async function mount(i: number) {
-  const id = ++mountId
+function mount(i: number) {
   if (!stage || reading) return
-  if (i >= 4) {
-    stage.pause(true)
-    return
-  }
-  try {
-    const { environment } = await import('./worlds')
-    if (id !== mountId || !stage || reading) return
-    const root = $('.scene' + i)
-    root.querySelector('.mount')!.append(canvas)
-    stage.show(environment(i, root, wake))
-    stage.pause(false)
-  } catch (error) {
-    console.info('Miniature unavailable.', error)
-    fallback()
-  }
+  stage.pause(true)
+  if (i >= 4) return
+  const root = $('.scene' + i)
+  root.querySelector('.mount')!.append(stage.canvas)
+  scene = controls(i, root, wake)
+  stage.show(scene.view)
+  stage.pause(false)
 }
 function shutter(value: number, duration: number) {
   return gsap.to(s, { opening: value, duration, ease: 'power2.inOut', onUpdate: wake })
@@ -249,7 +243,7 @@ function turn(n: number) {
   $('.planPortrait').style.setProperty('--crop', String(1 + n * 0.048))
   $('.phaseCopy').textContent = stories[5].body[keys[n] + 1]
   $('.wheel').style.transform = 'rotate(' + (-122 + n * 81) + 'deg)'
-  $('.dial h3').textContent = $('#p6-' + keys[n]).textContent!.replace(/^Days [\d–]+\s+/, '')
+  $('.dial h2').textContent = $('#p6-' + keys[n]).textContent!.replace(/^Days [\d–]+\s+/, '')
   all('[data-day]').forEach((el, i) => el.setAttribute('aria-pressed', String(i === phase)))
 }
 turn(0)
@@ -395,17 +389,19 @@ drag.onpointerup = (e) => {
     return
   }
   if (Math.hypot(d, e.clientY - startY) > 9) return
-  const i = stage?.hit(e.clientX, e.clientY) ?? -1
-  if (i === s.active) chapter(i)
-  else if (i >= 0) select(i)
+  stage?.hit(e.clientX, e.clientY, (i) => {
+    if (s.inspect || story >= 0 || reading) return
+    if (i === s.active) chapter(i)
+    else if (i >= 0) select(i)
+  })
 }
 function introDone() {
   first = false
   gsap.killTweensOf(s, 'intro')
   s.intro = 0
-  gsap.killTweensOf('h1 span')
-  $('h1').style.clipPath = ''
-  gsap.set('h1 span', { clearProps: 'clipPath' })
+  gsap.killTweensOf('.hero h1 span')
+  $('.hero h1').style.clipPath = ''
+  gsap.set('.hero h1 span', { clearProps: 'clipPath' })
   wake()
   try {
     localStorage.seen = '1'
@@ -416,7 +412,7 @@ for (const key of ['keydown', 'wheel', 'pointerdown', 'scroll'])
 // Start the name reveal immediately so a slow 3D import cannot hide text already read.
 if (first && !reading && !currentRoute() && !scrollY) {
   gsap.fromTo(
-    'h1 span',
+    '.hero h1 span',
     { clipPath: 'inset(0 0 65%)' },
     {
       clipPath: 'inset(-5% -8% -5%)',
@@ -429,16 +425,11 @@ if (first && !reading && !currentRoute() && !scrollY) {
 }
 function measure() {
   const w = pin.clientWidth,
-    h = size(),
-    { x, y, size: width } = layout(w, h)
-  pin.style.setProperty('--diskWidth', width * 2.7 + 'px')
-  pin.style.setProperty('--diskX', x + width * 0.32 + 'px')
-  pin.style.setProperty('--diskY', y + 'px')
-  const box = $('.actions').getBoundingClientRect()
-  body.style.setProperty('--action', box.top - pin.getBoundingClientRect().top + box.height / 2 + 'px')
+    h = size()
   const delta = layout(w, h).mobile ? Math.max(0, work.scrollHeight - h) : 0
+  const listHeight = work.offsetHeight
   body.style.setProperty('--extra', reading ? '0px' : delta + 'px')
-  body.style.setProperty('--listH', work.offsetHeight + 'px')
+  body.style.setProperty('--listH', listHeight + 'px')
   sync()
 }
 const reveal = (el: HTMLElement) => (v: number) => {
@@ -454,6 +445,7 @@ function sync() {
   if (s.inspect && Math.abs(scrollY - h) > 4) inspect(false)
   s.p = p
   const frac = (a: number, b: number) => gsap.utils.clamp(0, 1, (p - a) / (b - a))
+  const showLayer = scrollY < h + 30 || (p === 1 && $('#layer').getBoundingClientRect().bottom > 0)
   const a = frac(0, 0.33),
     q = Math.min(frac(0.25, 0.39), 1 - frac(0.565, 0.67)),
     b = frac(0.65, 0.97)
@@ -464,20 +456,34 @@ function sync() {
   $('.quote').inert = q < 0.5
   work.inert = !reading && p < 0.76
   $('.hero').style.transform = 'translateY(' + -a * 6 + '%)'
-  $('h1').style.transform = 'translateX(' + a * 12 + '%) scaleX(.83)'
+  $('.hero h1').style.transform = 'translateX(' + a * 12 + '%) scaleX(.83)'
   body.classList.toggle('floating', scrollY > 4)
   body.classList.toggle('past', scrollY > h * 0.78 || (reading && scrollY > h * 0.9))
-  if (scrollY < h + 30 || (p === 1 && $('#layer').getBoundingClientRect().bottom > 0)) wake()
+  if (showLayer) wake()
 }
-ScrollTrigger.create({ start: 0, end: () => size(), onUpdate: sync, onRefresh: measure })
-ScrollTrigger.create({
-  trigger: '#contact',
-  start: 'top bottom',
-  end: 'bottom bottom',
-  onUpdate: (t) => $('.disks').style.setProperty('--fold', String(reading ? 1 : t.progress)),
-})
 addEventListener('scroll', sync, { passive: true })
 addEventListener('resize', measure)
+
+// The footer is several screens down. Its scroll trigger can wait until it approaches.
+const disks = $('.disks')
+let fold: import('gsap/ScrollTrigger').ScrollTrigger | undefined
+const footerObserver = new IntersectionObserver(async ([entry]) => {
+  if (!entry.isIntersecting || reading) return
+  footerObserver.disconnect()
+  try {
+    const { ScrollTrigger } = await import('gsap/ScrollTrigger')
+    gsap.registerPlugin(ScrollTrigger)
+    fold = ScrollTrigger.create({
+      trigger: '#contact',
+      start: 'top bottom',
+      end: 'bottom bottom',
+      onUpdate: (trigger) => disks.style.setProperty('--fold', String(reading ? 1 : trigger.progress)),
+    })
+  } catch {
+    disks.style.setProperty('--fold', '1')
+  }
+}, { rootMargin: '150% 0px' })
+
 function fallback() {
   failed = true
   reading = true
@@ -490,26 +496,26 @@ async function boot() {
   if (reading || stage || loading || failed) return
   loading = true
   try {
-    const [mod] = await Promise.all([
-      import('./stage'),
-      document.fonts.load('600 68px Caveat'),
-      document.fonts.load('12px "IBM Plex Mono"'),
-      document.fonts.ready,
-    ])
-    if (reading) return
-    if (!canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })) {
-      fallback()
-      return
-    }
-    stage = mod.createStage(canvas, s, fallback)
-
-    if (first && scrollY === 0 && !currentRoute()) {
-      try {
-        localStorage.seen = '1'
-      } catch {}
-      gsap.fromTo(s, { intro: 1 }, { intro: 0, duration: 1.38, ease: 'power2.inOut', onUpdate: wake })
-    }
-    if (story >= 0) mount(story)
+    stage = await viewport(
+      canvas,
+      s,
+      stories.map((story) => story.name ?? ''),
+      () => {
+        if (first && !reading && scrollY === 0 && !currentRoute()) {
+          try {
+            localStorage.seen = '1'
+          } catch {}
+          gsap.fromTo(
+            s,
+            { intro: 1 },
+            { intro: 0, duration: 1.38, ease: 'power2.inOut', onUpdate: wake },
+          )
+        }
+      },
+      fallback,
+    )
+    if (reading) stage.pause(true)
+    else if (story >= 0) mount(story)
   } catch (err) {
     console.info('Using reading edition.', err)
     fallback()
@@ -536,7 +542,11 @@ function applyMode() {
   })
   if (reading) unmount()
   stage?.pause(reading)
-  ScrollTrigger.refresh()
+  measure()
+  if (reading) footerObserver.disconnect()
+  else if (!fold) footerObserver.observe($('#contact'))
+  fold?.refresh()
+  disks.style.setProperty('--fold', String(reading ? 1 : fold?.progress ?? 0))
   if (lower) scrollBy(0, place($('#lead')) - before)
   else if (inList) scrollTo(0, reading ? size() : size() + Math.max(0, -prev))
   if (story >= 0) returnIndex = scrollY
@@ -602,6 +612,5 @@ function goto(id: string, smooth = true) {
   }
 }
 applyMode()
-measure()
 route(currentRoute(), true)
 document.fonts.ready.then(measure)

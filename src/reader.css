@@ -53,7 +53,7 @@ dialog::backdrop {
   color: #ff7854;
   margin-bottom: 24px;
 }
-.headline h2 {
+.headline h1 {
   font-size: clamp(42px, 5.1vw, 108px);
   line-height: 1;
   max-width: 17em;
@@ -277,7 +277,7 @@ dialog::backdrop {
 #readPhase {
   color: #ff8159;
 }
-.dial h3 {
+.dial h2 {
   font-size: 3.3vw;
   letter-spacing: -0.04em;
   line-height: 1.06;
@@ -303,7 +303,7 @@ dialog::backdrop {
   letter-spacing: -0.038em;
   line-height: 1.45;
 }
-.prose h3 {
+.prose h2 {
   font-weight: 610;
   font-size: 1.95em;
   line-height: 1.1;
@@ -312,6 +312,7 @@ dialog::backdrop {
 }
 .prose img {
   width: 100%;
+  height: auto;
   max-height: 77svh;
   object-fit: cover;
   object-position: 50% 26%;

@@ -16,12 +16,13 @@ function staticStory(i: number) {
   const portrait = ['lead', 'blue', 'bio'][i - 4]
   return `<main class="staticStory"><div class="bar"><a href="/#work">← All stories</a>${copy.cvUrl ? `<a href="${copy.cvUrl}" download>Download my CV</a>` : ''}<a href="/#contact">Get in touch</a></div>
  <article class="prose"><small>${escape(story.name || copy.name)}</small><h1>${escape(story.title)}</h1>
- ${portrait ? `<img src="/img/${portrait}941.webp" alt="Victor Sylva">` : ''}${body}
+ ${portrait ? `<img src="/img/${portrait}941.webp" width="941" height="${portrait === 'bio' ? 1671 : 1672}" alt="Victor Sylva" fetchpriority="high">` : ''}${body}
  <a class="line" href="${storyPath((i + 1) % 7)}">Next story →</a></article></main>`
 }
 
 function render(template: string, i: number) {
   const { title, url, tags, schema } = metadata(i)
+  if (i >= 0) template = template.replace(/<link\s+rel="preload"[^>]+as="image"[^>]*>/g, '')
   const head = `<title>${escape(title)}</title>
  <link rel="canonical" href="${url}">
  ${Object.entries(tags)
@@ -51,7 +52,12 @@ export default defineConfig({
       applyToEnvironment: (env) => env.name === 'client',
       async writeBundle(options) {
         const dir = options.dir!
-        const template = readFileSync(dir + '/index.html', 'utf8')
+        // The site shares a single small stylesheet. Include it in the first response
+        // so that the portrait, navigation and story text can paint immediately.
+        const template = readFileSync(dir + '/index.html', 'utf8').replace(
+          /<link rel="stylesheet"[^>]+href="(\/assets\/[^"]+\.css)"[^>]*>/g,
+          (_, filename) => '<style>' + readFileSync(dir + filename, 'utf8') + '</style>',
+        )
         writeFileSync(dir + '/index.html', render(template, -1))
         const urls = [site + '/']
         copy.stories.forEach((_, i) => {

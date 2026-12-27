@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import copy from './content.json'
 
 export function paint(w: number, h: number, fn: (c: OffscreenCanvasRenderingContext2D) => void) {
   const surface = new OffscreenCanvas(w, h)
@@ -58,9 +57,12 @@ export function box(
 function grain(c: OffscreenCanvasRenderingContext2D, strength: number) {
   const { width: w, height: h } = c.canvas,
     data = c.getImageData(0, 0, w, h)
-  for (let i = 0; i < data.data.length; i += 4) {
+  const pixels = data.data
+  for (let i = 0; i < pixels.length; i += 4) {
     const v = (Math.random() - 0.5) * strength
-    for (let k = i; k < i + 3; k++) data.data[k] += v
+    pixels[i] += v
+    pixels[i + 1] += v
+    pixels[i + 2] += v
   }
   c.putImageData(data, 0, 0)
 }
@@ -115,7 +117,7 @@ function shell(fire: boolean) {
   })
 }
 const colors = ['#cd6026', '#167a75', '#c38739', '#2e57a5', '#753533', '#414349', '#ff4a11']
-function label(i: number) {
+function label(i: number, name: string) {
   return paint(900, 472, (c) => {
     c.fillStyle = '#f5efdd'
     c.fillRect(0, 0, 900, 472)
@@ -127,12 +129,7 @@ function label(i: number) {
     c.fillText('3.5″ HD', 733, 101)
     c.fillRect(38, 126, 824, 3)
     c.font = 'bold 58px Inter Variable, Arial'
-    c.fillText(
-      copy.stories[i].name || ['Leadership', 'First 90 days', 'My first website'][i - 4],
-      35,
-      213,
-      815,
-    )
+    c.fillText(name || ['Leadership', 'First 90 days', 'My first website'][i - 4], 35, 213, 815)
     c.fillRect(38, 255, 824, 2)
     c.fillStyle = colors[i]
     for (let j = 0; j < 10; j++) {
@@ -214,7 +211,7 @@ function casing() {
     )
   return geo
 }
-export function makeDisks() {
+export function makeDisks(names: string[]) {
   const metalMap = paint(512, 512, (c) => {
     const grad = c.createLinearGradient(0, 10, 501, 98)
     ;['#74767b', '#fefefe', '#eaebef', '#646667', '#ffffff', '#77797d'].forEach((s, i) =>
@@ -263,7 +260,7 @@ export function makeDisks() {
     blending: T.AdditiveBlending,
     depthWrite: false,
   })
-  return copy.stories.map((_, i) => {
+  return names.map((name, i) => {
     const g = new T.Group(),
       fire = i === 6
     g.name = String(i)
@@ -281,7 +278,7 @@ export function makeDisks() {
     box(slide, steel, 1.16, 0.023, 0.131, 0, 0.358, -0.061, 0.006)
     const shine = box(slide, glow, 0.13, 0.68, 0.002, -0.3, 0, 0.017)
     box(g, dark, 1.621, 0.88, 0.012, 0, -0.584, 0.046, 0.005)
-    const paper = material(0xffffff, 0, 0.79, label(i))
+    const paper = material(0xffffff, 0, 0.79, label(i, name))
     box(g, paper, 1.58, 0.83, 0.011, 0, -0.59, 0.054, 0.005)
     box(g, dark, 0.104, 0.061, 0.078, -0.887, -0.849, 0)
     const tab = box(g, fire ? ink : material(0xff5226), 0.37, 0.17, 0.016, 0, -1.09, 0.013, 0.008)

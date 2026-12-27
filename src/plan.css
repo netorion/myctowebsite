@@ -128,7 +128,7 @@
   .phaseTabs button {
     font-size: clamp(11px, 3.4vw, 16px);
   }
-  .dial h3 {
+  .dial h2 {
     font-size: clamp(24px, 5vw, 35px);
   }
   .phaseCopy {

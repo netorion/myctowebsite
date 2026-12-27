@@ -1,6 +1,11 @@
-@import '@fontsource-variable/inter/index.css';
 @import '@fontsource/ibm-plex-mono/latin-400.css';
 @import '@fontsource/caveat/latin-600.css';
+@font-face {
+  font-family: 'Inter Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
 :root {
   --ink: #0b0c0e;
   --paper: #f4f0e7;
@@ -226,7 +231,9 @@ nav,
   height: calc(var(--photo) * 1.777);
   top: var(--pt);
   mask-image: linear-gradient(90deg, transparent, #000 15%, black 99%, transparent);
-  background: url(/img/studio941.webp) center/100% auto;
+}
+.logo img, .bar img, .portrait img, .still {
+  height: auto;
 }
 .portrait img {
   width: 100%;
@@ -263,12 +270,12 @@ nav,
   background: linear-gradient(0deg, #070809bd, transparent 25%);
   pointer-events: none;
 }
-h1,
+.hero h1,
 .intro {
   position: absolute;
   left: var(--pad);
 }
-h1 {
+.hero h1 {
   font-weight: 795;
   font-size: min(16.7vw, 26.6svh);
   line-height: 0.805;
@@ -280,7 +287,7 @@ h1 {
   text-transform: uppercase;
   user-select: text;
 }
-h1 span {
+.hero h1 span {
   display: block;
 }
 .intro {
@@ -322,11 +329,13 @@ h1 span {
   border-left: 1px solid #ffffff75;
   padding-left: 13px;
 }
-#switch {
-  position: fixed;
-  left: calc(var(--pad) + 236px);
-  top: calc(var(--action, 83svh) - 22px);
-  z-index: 6;
+#switch,
+.floating .actions .mode {
+  display: none;
+}
+.actions {
+  gap: 24px;
+  white-space: nowrap;
 }
 .mode {
   font-size: 14px;
@@ -334,7 +343,7 @@ h1 span {
   letter-spacing: -0.025em;
 }
 .floating #switch {
-  position: static;
+  display: block;
   margin: 0 auto 0 2vw;
 }
 .floating #switch .mode {
@@ -355,14 +364,29 @@ canvas {
   display: block;
 }
 .still {
-  width: var(--diskWidth, 32vw);
+  /* Match layout.ts even on the very first paint, before JavaScript starts. */
+  --size: min(17.3vw, 26.5svh);
+  width: calc(var(--size) * 2.7);
   position: absolute;
-  top: var(--diskY, 67%);
-  left: var(--diskX, 51%);
+  top: 69.8svh;
+  left: calc(50.1% + var(--size) * .32);
   transform: translate(-50%, -50%);
+}
+@media ((max-width:760px) or (max-aspect-ratio:93/100)) and ((height > 540px) or (orientation: portrait)) {
+  .still {
+    --size: min(29.5vw,16.6svh);
+    top: 55.7svh;
+    left: calc(62.6% + var(--size) * .32);
+  }
 }
 .live .still {
   display: none;
+}
+#layer:has(.reframing) .still {
+  display: block;
+}
+canvas.reframing {
+  visibility: hidden;
 }
 .quote,
 .archive,
@@ -590,7 +614,7 @@ footer > img,
 .spread h2,
 footer h2,
 #role h2,
-.headline h2,
+.headline h1,
 .after a {
   font-size: clamp(65px, 7.6vw, 185px);
   font-weight: 655;

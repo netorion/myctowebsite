@@ -23,6 +23,16 @@ try {
     assert.equal(await staticPage.getAttribute('link[rel=canonical]', 'href'), site + path)
     assert.ok(sitemap.includes('<loc>' + site + path + '</loc>'))
     assert.ok((await staticPage.title()).includes(item?.title ?? copy.name))
+    assert.equal(await staticPage.locator('h1').count(), 1)
+    assert.equal(await staticPage.textContent('h1').then((t) => t.trim()), item?.title ?? copy.name)
+    assert.match(
+      await staticPage.getAttribute('meta[name=robots]', 'content'),
+      /max-image-preview:large/,
+    )
+    assert.equal(
+      JSON.parse(await staticPage.textContent('script[type="application/ld+json"]')).isPartOf.url,
+      site + '/',
+    )
     assert.equal(
       JSON.parse(await staticPage.textContent('script[type="application/ld+json"]'))['@type'],
       item ? 'Article' : 'ProfilePage',
@@ -59,7 +69,10 @@ try {
   await download('nav .cv')
   async function checkHeader(scrolled) {
     await p.evaluate((pastTop) => window.scrollTo(0, pastTop ? innerHeight : 0), scrolled)
-    await p.waitForFunction((pastTop) => document.body.classList.contains('floating') === pastTop, scrolled)
+    await p.waitForFunction(
+      (pastTop) => document.body.classList.contains('floating') === pastTop,
+      scrolled,
+    )
     const dims = await p.evaluate(() => {
       const header = document.querySelector('header').getBoundingClientRect()
       const buttons = Array.from(document.querySelectorAll('header a,header button'))
@@ -69,7 +82,9 @@ try {
         overflow: document.documentElement.scrollWidth - innerWidth,
         tall: buttons.some((r) => r.height > 48),
         overlap: buttons.some((r, i) => i && buttons[i - 1].right > r.left + 1),
-        visible: buttons.every((r) => r.left >= 0 && r.right <= header.right && r.bottom <= header.bottom),
+        visible: buttons.every(
+          (r) => r.left >= 0 && r.right <= header.right && r.bottom <= header.bottom,
+        ),
       }
     })
     assert.deepEqual(dims, { overflow: 0, tall: false, overlap: false, visible: true })
@@ -90,6 +105,7 @@ try {
     await p.waitForTimeout(300)
     console.log('Checking navigation at', width)
     await checkHeader(false)
+    await p.waitForTimeout(500)
     await shot('nav' + width)
     await checkHeader(true)
     await p.waitForTimeout(450)
@@ -97,6 +113,7 @@ try {
   }
   await p.goto(url + 'stories/90-days/')
   await p.waitForSelector('article:visible .wheel')
+  assert.equal(await p.innerText('article:visible .headline h1'), copy.stories[5].title)
   await p.waitForFunction(() => document.querySelector('.planPortrait img').naturalWidth > 0)
   await p.waitForTimeout(600)
   await shot('blue')
@@ -132,7 +149,7 @@ try {
   await shot('quote')
   await p.click('.quote a')
   await p.waitForSelector('#reader[open]')
-  assert.equal(await p.innerText('article:visible .headline h2'), 'Who built this?')
+  assert.equal(await p.innerText('article:visible .headline h1'), 'Who built this?')
   await p.click('#reader a[href="/#contact"]')
   await p.waitForFunction(() => scrollY + innerHeight >= document.body.scrollHeight - 3)
   await p.click('.end a')

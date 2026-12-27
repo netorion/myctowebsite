@@ -8,6 +8,10 @@ for (const [width, height, filename] of [
   const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 })
   await p.addInitScript(() => {
     localStorage.seen = '1'
+    // Export needs a readable WebGL buffer on the document canvas.
+    Object.defineProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen', {
+      value: undefined,
+    })
     const get = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (id, attrs) {
       return get.call(this, id, { ...attrs, preserveDrawingBuffer: true })
@@ -54,3 +58,4 @@ for (const [width, height, filename] of [
   await p.close()
 }
 await browser.close()
+await sharp('public/disk.webp').resize(700).webp({ quality: 95 }).toFile('public/disk700.webp')

@@ -1,19 +1,18 @@
 import * as T from 'three'
-import { gsap } from 'gsap'
-import { box, paint, studio } from './model'
+import type { View } from './controls'
+import { box, paint } from './model'
 export interface Experience {
-  render: (renderer: T.WebGLRenderer, w: number, h: number) => void
+  render: (renderer: T.WebGLRenderer, w: number, h: number, view: View) => void
   dispose: () => void
 }
 const mat = (color: number, metalness = 0.28, roughness = 0.39) =>
   new T.MeshStandardMaterial({ color, metalness, roughness })
 const luminous = (color: number) => new T.MeshBasicMaterial({ color })
 const tau = Math.PI * 2
-export function environment(i: number, root: HTMLElement, wake: () => void): Experience {
+export function environment(i: number, env: T.Texture): Experience {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(33, 1, 0.05, 95),
-    g = new T.Group(),
-    env = studio()
+    g = new T.Group()
   scene.add(g)
   scene.environment = env
   scene.environmentIntensity = 0.62
@@ -87,20 +86,7 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
     sprite.scale.set(r, r, 1)
     g.add(sprite)
   }
-  const abort = new AbortController()
-  function on(el: EventTarget, event: string, fn: (e: any) => void) {
-    el.addEventListener(event, fn, { signal: abort.signal })
-  }
-  const range = root.querySelector('input')
-  // Keep moving the camera and receipt only while a transition is active.
-  const motion = { progress: 0 }
-  const transition = (progress: number, tick = wake) => {
-    gsap.to(motion, { progress, duration: 0.46, ease: 'power2.inOut', overwrite: true, onUpdate: tick })
-  }
-  let amount = Number(range?.value ?? 0) / 100,
-    side = 0,
-    up = 0
-  let arrange = (ratio: number) => {}
+  let arrange = (ratio: number, view: View) => {}
   if (i === 0) {
     const fin = mat(0x57524a, 0.73, 0.22),
       panel = mat(0x101418, 0.54, 0.18)
@@ -161,12 +147,6 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
     point(-3, 3, 3, 0xff952c, 10)
     point(5, 2, 2, 0xff7512, 19)
     glow(-3, 3.3, 1.77, 2.8, 0xff7615)
-    const pane = root.querySelector<HTMLElement>('.split')!
-    on(range!, 'input', () => {
-      amount = +range!.value / 100
-      pane.style.left = amount * 100 + '%'
-      wake()
-    })
     arrange = (ratio) => {
       const d = Math.max(10, 19.8 / ratio)
       camera.position.set(d * 0.23, 4.66, d)
@@ -197,24 +177,9 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
     }
     for (let j = 0; j < 5; j++) glow(0, 3.54, -j * 3.8 - 1, 2.4, 0x549790)
     point(0, 3, 1, 0x47ffff, 13)
-    const demo = root.querySelector('button')!
-    motion.progress = amount = Number(demo.getAttribute('aria-pressed') === 'true')
-    on(demo, 'click', () => {
-      amount = 1 - amount
-      demo.setAttribute('aria-pressed', String(!!amount))
-      root.querySelector('strong')!.textContent = amount ? 'WhatsApp' : 'In-app chat'
-      demo.firstChild!.textContent = amount ? 'During the demo ' : 'After the demo '
-      transition(amount)
-    })
-    on(root, 'pointermove', (e) => {
-      const rect = root.getBoundingClientRect()
-      side = e.clientX / rect.width - 0.5
-      up = (e.clientY - rect.top) / rect.height - 0.5
-      wake()
-    })
-    arrange = () => {
-      camera.position.set(side * 2, 1.68 - up * 0.8, 5 - side * 2 - motion.progress * 4)
-      camera.lookAt(motion.progress * 2.8, 1.88, -8)
+    arrange = (_, { side, up, amount }) => {
+      camera.position.set(side * 2, 1.68 - up * 0.8, 5 - side * 2 - amount * 4)
+      camera.lookAt(amount * 2.8, 1.88, -8)
     }
   } else if (i === 2) {
     const sand = mat(0xd3813a, 0.05, 0.87)
@@ -266,18 +231,10 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
         ).rotation.x = Math.PI / 2
       }
     g.add(van)
-    const move = () => {
-      amount = +range!.value / 100
+    arrange = (ratio, { amount }) => {
       van.position.copy(path.getPoint(amount))
       const f = path.getTangent(amount)
       van.rotation.set(0, -Math.atan2(f.z, f.x), Math.asin(f.y), 'YXZ')
-      root.querySelector('output')!.textContent =
-        amount < 0.5 ? 'AED 3 million+ in annual bookings' : 'Four paying businesses within six months'
-      wake()
-    }
-    move()
-    on(range!, 'input', move)
-    arrange = (ratio) => {
       const dist = ratio < 1.4 ? 7 : 10
       const x = van.position.x * (ratio < 1.6 ? 0.91 : 0.25)
       if (ratio < 1.65) {
@@ -338,43 +295,10 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
       receiptLines.push(line)
     }
     point(1, 4, 1, 0xa5c5ff, 7)
-    const pull = root.querySelector('button')!
-    let start: number | undefined
-    const roll = () => {
-      paper.scale.z = 0.32 + motion.progress * 0.99
-      paper.rotation.x = 0.11 + motion.progress * 0.14
-      receiptLines[2].visible = motion.progress > 0.48
-      wake()
-    }
-    const update = () => {
-      root.querySelector('strong')!.textContent = amount ? 'Under 30 minutes' : 'Several hours'
-      pull.firstChild!.textContent = amount ? 'Reset receipt ' : 'Pull receipt '
-      transition(amount, roll)
-    }
-    amount = 0
-    roll()
-    root.querySelector('strong')!.textContent = 'Several hours'
-    pull.firstChild!.textContent = 'Pull receipt '
-    on(pull, 'click', () => {
-      amount = 1 - amount
-      update()
-    })
-    on(root, 'pointerdown', (e) => {
-      if (e.target.closest('button')) return
-      root.setPointerCapture(e.pointerId)
-      start = e.clientY
-    })
-    on(root, 'pointercancel', () => {
-      start = undefined
-    })
-    on(root, 'pointerup', (e) => {
-      if (start !== undefined && Math.abs(e.clientY - start) > 20) {
-        amount = +(e.clientY > start)
-        update()
-      }
-      start = undefined
-    })
-    arrange = (ratio) => {
+    arrange = (ratio, { amount }) => {
+      paper.scale.z = 0.32 + amount * 0.99
+      paper.rotation.x = 0.11 + amount * 0.14
+      receiptLines[2].visible = amount > 0.48
       const compact = ratio <= 1.45
       terminal.position.x = compact ? -0.14 : 1.72
       terminal.rotation.y = compact ? 0.37 : -0.42
@@ -384,13 +308,13 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
     }
   }
   return {
-    render(renderer, w, h) {
+    render(renderer, w, h, view) {
       const ratio = w / h
       camera.aspect = ratio
       camera.updateProjectionMatrix()
-      arrange(ratio)
+      arrange(ratio, view)
       if (i === 0) {
-        const cut = Math.round(w * amount)
+        const cut = Math.round(w * view.amount)
         renderer.setScissorTest(true)
         shell.visible = true
         core.visible = false
@@ -404,8 +328,6 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
       } else renderer.render(scene, camera)
     },
     dispose() {
-      gsap.killTweensOf(motion)
-      abort.abort()
       resources.forEach((res) => res.dispose())
       scene.traverse((obj) => {
         if (obj instanceof T.Mesh || obj instanceof T.Sprite) {
@@ -413,7 +335,6 @@ export function environment(i: number, root: HTMLElement, wake: () => void): Exp
           obj.material.dispose()
         }
       })
-      env.dispose()
       scene.clear()
     },
   }
